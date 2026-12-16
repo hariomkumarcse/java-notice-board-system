@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('People')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+  <section class="panel">
+    <h1>Add a person</h1>
+    <form class="form" th:action="@{/admin/users}" th:object="${form}" method="post">
+      <div class="row">
+        <label>Username <input th:field="*{username}" autocomplete="off"><span class="err" th:errors="*{username}"></span></label>
+        <label>Full name <input th:field="*{fullName}"><span class="err" th:errors="*{fullName}"></span></label>
+        <label>Password <input type="password" th:field="*{password}" autocomplete="new-password"><span class="err" th:errors="*{password}"></span></label>
+      </div>
+      <div class="row">
+        <label>Role <select th:field="*{role}"><option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option></select></label>
+        <label>Clearance <select th:field="*{clearance}"><option th:each="c : ${classes}" th:value="${c}" th:text="${c.label}"></option></select></label>
+        <label><span th:text="${org.groupLabel}">Department</span> <input th:field="*{groupName}"><span class="err" th:errors="*{groupName}"></span></label>
+      </div>
+      <div><button class="btn" type="submit">Create account</button></div>
+    </form>
+  </section>
+  <section class="panel" style="margin-top:1.2rem">
+    <h2>Everyone</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>User</th><th>Role</th><th>Clearance</th><th th:text="${org.groupLabel}">Group</th><th>Status</th><th></th></tr></thead>
+      <tbody><tr th:each="u : ${users}">
+        <td><b th:text="${u.username}">u</b><br><small th:text="${u.fullName}"></small></td>
+        <td th:text="${u.role}"></td><td th:text="${u.clearance.label}"></td><td th:text="${u.groupName}"></td>
+        <td th:text="${!u.enabled} ? 'Disabled' : (${u.locked} ? 'Locked' : 'Active')"></td>
+        <td><form th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post"><button class="btn ghost" type="submit" th:text="${u.enabled} ? 'Disable' : 'Enable'">Toggle</button></form></td>
+      </tr></tbody>
+    </table></div>
+  </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

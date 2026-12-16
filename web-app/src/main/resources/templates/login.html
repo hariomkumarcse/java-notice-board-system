@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+  <section class="panel login">
+    <h1 th:text="${org.name}">Notice Board</h1>
+    <p style="color:var(--muted)" th:text="${org.tagline}"></p>
+    <div class="alert" th:if="${param.error}">Sign-in failed. Check your details. Accounts lock for 15 minutes after 5 wrong passwords.</div>
+    <div class="alert ok" th:if="${param.logout}">You are signed out.</div>
+    <form class="form" th:action="@{/login}" method="post">
+      <label>Username <input name="username" autocomplete="username" required autofocus></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+  </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

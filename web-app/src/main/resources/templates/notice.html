@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments/layout :: head(${notice.title})}"></head>
+<body th:classappend="${notice.classification.sensitive} ? 'secure'"
+      th:style="${notice.classification.sensitive} ? '--wm:url(&quot;data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27300%27 height=%27170%27%3E%3Ctext x=%2710%27 y=%27100%27 transform=%27rotate(-25 10 100)%27 font-size=%2718%27 font-family=%27sans-serif%27 fill=%27%23999%27 fill-opacity=%270.3%27%3E' + ${me.username} + ' - ' + ${#temporals.format(#temporals.createNow(),'dd MMM HH:mm')} + '%3C/text%3E%3C/svg%3E&quot;)'">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+  <article class="panel">
+    <div class="secure-note" th:if="${notice.classification.sensitive}">
+      Classified. Copying, printing and caching are blocked. This page carries your name and the time on every part of the screen, and your access is logged.
+    </div>
+    <span class="badge" th:classappend="'c-' + ${notice.classification.name().toLowerCase()}" th:text="${notice.classification.label}">Public</span>
+    <span class="badge" th:text="${notice.priority}">NORMAL</span>
+    <span class="badge" th:text="${org.groupLabel} + ': ' + ${notice.targetGroup}">Dept</span>
+    <h1 th:text="${notice.title}">Title</h1>
+    <div class="meta">
+      <span th:text="'By ' + ${notice.author.fullName}">By</span>
+      <span th:text="'Published ' + ${#temporals.format(notice.publishAt, 'dd MMM yyyy, HH:mm')}">date</span>
+      <span th:if="${notice.expiresAt != null}" th:text="'Expires ' + ${#temporals.format(notice.expiresAt, 'dd MMM yyyy, HH:mm')}"></span>
+      <span th:text="${notice.views} + ' views'">0 views</span>
+    </div>
+
+    <div th:if="${locked}" style="margin-top:1.5rem">
+      <div class="alert" th:if="${param.bad}">Wrong password. The attempt was logged.</div>
+      <p>This notice is top secret. Enter your password to open it for 5 minutes.</p>
+      <form class="form" style="max-width:340px" th:action="@{/notices/{id}/unlock(id=${notice.id})}" method="post">
+        <label>Password <input type="password" name="password" autocomplete="current-password" required autofocus></label>
+        <button class="btn" type="submit">Unlock notice</button>
+      </form>
+    </div>
+
+    <div class="notice-body" th:if="${!locked}" th:text="${notice.content}">Content</div>
+
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem">
+      <a class="btn ghost" th:href="@{/}">Back to notices</a>
+      <a class="btn" th:if="${canManage}" th:href="@{/notices/{id}/edit(id=${notice.id})}">Edit</a>
+      <form th:if="${canManage}" th:action="@{/notices/{id}/delete(id=${notice.id})}" method="post">
+        <button class="btn danger" type="submit">Delete</button>
+      </form>
+    </div>
+  </article>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

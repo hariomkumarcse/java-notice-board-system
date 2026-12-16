@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Audit log')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+  <section class="panel">
+    <h1>Audit log</h1>
+    <p style="color:var(--muted)">The latest 200 events: sign-ins, views of notices, denied access and changes.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+      <tbody><tr th:each="l : ${logs}">
+        <td th:text="${#temporals.format(l.at, 'dd MMM yyyy HH:mm:ss')}"></td><td th:text="${l.actor}"></td>
+        <td><span class="badge" th:text="${l.action}"></span></td><td th:text="${l.detail}"></td>
+      </tr></tbody>
+    </table></div>
+  </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>

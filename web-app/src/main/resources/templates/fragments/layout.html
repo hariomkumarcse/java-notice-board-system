@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title th:text="${title} + ' | ' + ${org.name}">Notice Board</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="site-header" th:fragment="header">
+  <a class="brand" th:href="@{/}"><span class="logo" aria-hidden="true" th:text="${#strings.substring(org.name,0,1)}">N</span><span th:text="${org.name}">Notice Board</span></a>
+  <nav aria-label="Main">
+    <a th:href="@{/}" sec:authorize="isAuthenticated()">Notices</a>
+    <a th:href="@{/notices/new}" sec:authorize="hasAnyRole('ADMIN','PUBLISHER')">Post notice</a>
+    <a th:href="@{/admin/users}" sec:authorize="hasRole('ADMIN')">People</a>
+    <a th:href="@{/admin/audit}" sec:authorize="hasRole('ADMIN')">Audit log</a>
+    <details class="themes">
+      <summary>Theme</summary>
+      <div class="menu">
+        <a th:each="t : ${themes}" th:href="@{/theme/{n}(n=${t})}" th:attr="aria-current=${t == theme}">
+          <span class="sw" th:classappend="'sw-' + ${t}"></span><span th:text="${t}">aurora</span></a>
+      </div>
+    </details>
+    <span class="who" sec:authorize="isAuthenticated()" sec:authentication="name">user</span>
+    <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()"><button class="link" type="submit">Sign out</button></form>
+  </nav>
+</header>
+<footer class="site-footer" th:fragment="footer">
+  <span><b th:text="${org.name}">Notice Board</b> &middot; <span th:text="${org.tagline}"></span></span>
+  <span>Sessions expire after 15 minutes of inactivity. All access is logged.</span>
+  <span>&copy; <span th:text="${#temporals.format(#temporals.createNow(),'yyyy')}">2026</span> Built with Java, Spring Boot &amp; Thymeleaf</span>
+</footer>
+</body>
+</html>

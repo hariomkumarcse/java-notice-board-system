@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Notices')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+  <section class="hero">
+    <h1>Hello, <span th:text="${me.fullName}">Name</span></h1>
+    <p><span th:text="${org.groupLabel}">Department</span>: <b th:text="${me.groupName}">ALL</b> &middot; clearance <b th:text="${me.clearance.label}">Internal</b></p>
+  </section>
+  <div class="stats">
+    <div class="stat" th:each="e : ${stats}"><b th:text="${e.value}">0</b><span th:text="${e.key.label}">Public</span></div>
+  </div>
+  <form class="toolbar" method="get" th:action="@{/}">
+    <input type="search" name="q" th:value="${q}" placeholder="Search titles and text" aria-label="Search notices">
+    <select name="level" aria-label="Classification">
+      <option value="">All levels</option>
+      <option th:each="c : ${classes}" th:value="${c}" th:text="${c.label}" th:selected="${c == level}"></option>
+    </select>
+    <button class="btn" type="submit">Filter</button>
+  </form>
+  <div class="grid">
+    <article class="card" th:each="n, i : ${notices}" th:classappend="'p-' + ${n.priority.name().toLowerCase()}" th:style="'animation-delay:' + ${i.index * 70} + 'ms'">
+      <span class="badge" th:if="${n.pinned}">Pinned</span>
+      <span class="badge badge-p" th:text="${n.priority}">NORMAL</span>
+      <span class="badge" th:classappend="'c-' + ${n.classification.name().toLowerCase()}" th:text="${n.classification.label}">Public</span>
+      <span class="badge" th:if="${n.scheduled}">Scheduled</span>
+      <h3><a th:href="@{/notices/{id}(id=${n.id})}" th:text="${n.title}">Title</a></h3>
+      <p th:if="${!n.classification.sensitive}" th:text="${#strings.abbreviate(n.content, 130)}">Preview</p>
+      <p th:if="${n.classification.sensitive}">Protected content. Open to view with your identity watermark.</p>
+      <div class="meta">
+        <span th:text="${n.author.fullName}">Author</span>
+        <span th:text="${#temporals.format(n.publishAt, 'dd MMM yyyy, HH:mm')}">date</span>
+        <span th:text="${n.targetGroup}">ALL</span>
+        <span th:if="${n.expiresAt != null}" th:text="'Expires ' + ${#temporals.format(n.expiresAt, 'dd MMM')}"></span>
+      </div>
+    </article>
+  </div>
+  <div class="empty" th:if="${#lists.isEmpty(notices)}"><h2>No notices match</h2><p>Clear the search or pick another level.</p></div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body></html>
